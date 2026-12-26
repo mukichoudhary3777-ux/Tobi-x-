@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Tobi x Rin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root {
+      --bg-obsidian: #05070e;
+      --bg-sheet: rgba(9, 13, 24, 0.62);
+      --bg-card: rgba(16, 22, 38, 0.56);
+      --bg-card-hover: rgba(24, 33, 56, 0.72);
+      --bg-input: rgba(6, 9, 18, 0.66);
+
+      --border-subtle: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --rim-light: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-blue: #60a5fa;
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a855f7;
+      --accent-violet-soft: #c084fc;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+
+      --glass-blur: blur(26px) saturate(180%);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #03050a;
+      color: var(--text-primary);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Studio Backdrop on Desktop */
+    .studio-ambient {
+      display: none;
+    }
+
+    #app-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: var(--bg-obsidian);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 541px) {
+      .studio-ambient {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(circle at 28% 22%, rgba(96, 165, 250, 0.16), transparent 46%),
+          radial-gradient(circle at 74% 78%, rgba(168, 85, 247, 0.16), transparent 46%),
+          #03050a;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      #app-container {
+        width: 412px;
+        height: min(92vh, 844px);
+        border-radius: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow:
+          0 36px 96px rgba(0, 0, 0, 0.88),
+          0 0 0 1px rgba(255, 255, 255, 0.04),
+          inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        z-index: 1;
+      }
+    }
+
+    /* ========================================================
+       VIDEO BACKGROUND & BALANCED CINEMATIC SCRIM
+       ======================================================== */
+    .video-backdrop-wrapper {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+    }
+
+    .bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 36% center;
+      opacity: 0.94;
+      transition: opacity 0.35s ease, object-position 0.35s ease;
+      transform: translateZ(0);
+    }
+
+    /* Balanced radial & vertical vignette for centered floating glass */
+    .video-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(5, 8, 18, 0.18) 0%, rgba(5, 8, 18, 0.52) 68%, rgba(4, 6, 14, 0.84) 100%),
+        linear-gradient(180deg, rgba(5, 7, 14, 0.38) 0%, rgba(5, 7, 14, 0.06) 24%, rgba(5, 7, 14, 0.08) 74%, rgba(5, 7, 14, 0.45) 100%);
+      pointer-events: none;
+    }
+
+    /* ========================================================
+       TOP FLOATING HEADER & MEDIA DOCK
+       ======================================================== */
+    .top-bar {
+      position: absolute;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 4px 4px;
+      background: rgba(9, 13, 24, 0.62);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), var(--rim-light);
+    }
+
+    .brand-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .brand-name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: var(--text-primary);
+    }
+
+    .media-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: rgba(9, 13, 24, 0.62);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), var(--rim-light);
+    }
+
+    .theme-cycle-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-cycle-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .theme-cycle-btn:active {
+      transform: scale(0.95);
+    }
+
+    .theme-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 8px var(--accent-blue);
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.active {
+      color: var(--text-primary);
+      background: rgba(96, 165, 250, 0.22);
+      border-color: rgba(96, 165, 250, 0.42);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .audio-prompt-pill {
+      display: none;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #e0f2fe;
+      font-size: 10px;
+      font-weight: 700;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .theme-cycle-btn svg {
+      width: 11px;
+      height: 11px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.75;
+      transition: transform 0.2s ease;
+    }
+    .theme-cycle-btn.open svg {
+      transform: rotate(180deg);
+    }
+
+    /* Floating Scene & Soundtrack Popover */
+    .media-popover {
+      position: absolute;
+      top: calc(56px + env(safe-area-inset-top, 0px));
+      right: 16px;
+      width: 248px;
+      z-index: 30;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(9, 13, 24, 0.90);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .media-popover.open {
+      display: flex;
+      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pop-section-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .pop-video-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .pop-chip {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .pop-chip:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+    }
+    .pop-chip.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: var(--text-primary);
+    }
+    .pop-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pop-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .pop-track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pop-track-btn {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .pop-track-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+    }
+    .pop-track-btn.active {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(192, 132, 252, 0.5);
+      color: var(--text-primary);
+    }
+
+    .pop-track-name {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pop-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.16);
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    .pop-upload-btn {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .pop-upload-btn:hover {
+      border-color: rgba(96, 165, 250, 0.55);
+      color: var(--text-primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+    .pop-upload-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ========================================================
+       CENTERED SCREEN SYSTEM
+       ======================================================== */
+    .screen-view {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px)) 18px;
+    }
+    .screen-view::-webkit-scrollbar { display: none; }
+
+    .screen-view.active {
+      display: flex;
+      animation: viewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ========================================================
+       CENTERED GLASS PANEL WITH TOP LUMINOUS RIM
+       ======================================================== */
+    .glass-sheet {
+      width: 100%;
+      margin: auto 0;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 28%),
+        var(--bg-sheet);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: var(--radius-xl);
+      padding: 22px 20px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    /* Subtle top accent hairline */
+    .glass-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.7), rgba(192, 132, 252, 0.7), transparent);
+      pointer-events: none;
+    }
+
+    .section-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding-left: 2px;
+    }
+
+    /* ========================================================
+       SCREEN 1: LOGIN (CENTERED)
+       ======================================================== */
+    .login-top-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .login-emblem {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      padding: 2px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.55), rgba(168, 85, 247, 0.55));
+      box-shadow: 0 10px 28px rgba(59, 130, 246, 0.28);
+      margin-bottom: 12px;
+    }
+
+    .login-emblem img {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .login-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .login-sub {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      width: 100%;
+      height: 50px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 14px;
+      gap: 10px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: rgba(96, 165, 250, 0.65);
+      background: rgba(6, 10, 20, 0.85);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+    }
+
+    .input-wrap svg.key-ico {
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .key-field {
+      flex: 1;
+      height: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .key-field::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    .clear-key-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .clear-key-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+    }
+
+    .clear-key-btn svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 50px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #7c3aed 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 14px 34px rgba(99, 102, 241, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ========================================================
+       STATUS TOAST / PILL + PROGRESS BAR
+       ======================================================== */
+    .live-status-pill {
+      margin-top: 12px;
+      width: 100%;
+      min-height: 36px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      word-break: break-word;
+    }
+
+    .live-status-pill:empty {
+      display: none !important;
+    }
+
+    .live-status-pill.error {
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.34);
+      background: rgba(45, 12, 24, 0.68);
+    }
+
+    .live-status-pill.success {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.34);
+      background: rgba(10, 34, 28, 0.68);
+    }
+
+    .dl-progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .dl-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet-soft));
+      border-radius: 999px;
+      transition: width 0.18s ease;
+    }
+
+    /* ========================================================
+       SCREEN 2: DASHBOARD (CENTERED)
+       ======================================================== */
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .dash-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .live-dot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-emerald);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    /* 3-Column Bento Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      box-shadow: var(--rim-light);
+    }
+
+    .stat-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Segmented Game Picker */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .game-pill {
+      padding: 12px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--rim-light);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .game-pill:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .game-pill:active {
+      transform: scale(0.98);
+    }
+
+    .game-pill.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.20), rgba(16, 24, 46, 0.65));
+      border-color: rgba(96, 165, 250, 0.6);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.16), var(--rim-light);
+    }
+
+    .game-pill.ffi.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.20), rgba(26, 16, 46, 0.65));
+      border-color: rgba(192, 132, 252, 0.6);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.16), var(--rim-light);
+    }
+
+    .game-pill-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .game-radio {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .game-pill.active .game-radio {
+      border-color: var(--accent-blue);
+    }
+    .game-pill.active .game-radio::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 8px var(--accent-blue);
+    }
+
+    .game-pill.ffi.active .game-radio {
+      border-color: var(--accent-violet-soft);
+    }
+    .game-pill.ffi.active .game-radio::after {
+      background: var(--accent-violet-soft);
+      box-shadow: 0 0 8px var(--accent-violet-soft);
+    }
+
+    /* Clean Action Rows */
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .nav-tile {
+      width: 100%;
+      height: 54px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--rim-light);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tile:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .nav-tile:active {
+      transform: scale(0.985);
+    }
+
+    .tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(96, 165, 250, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.26);
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tile-icon.violet {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.28);
+      color: var(--accent-violet-soft);
+    }
+
+    .tile-icon svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tile-label {
+      flex: 1;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tile-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .tile-chevron {
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-tile:hover .tile-chevron {
+      transform: translateX(2px);
+      color: var(--text-primary);
+    }
+
+    /* Utility 2-Col Row */
+    .utility-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .utility-btn {
+      height: 46px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--rim-light);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .utility-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .utility-btn:active {
+      transform: scale(0.97);
+    }
+
+    .utility-btn.danger {
+      background: rgba(244, 63, 94, 0.11);
+      border-color: rgba(251, 113, 133, 0.26);
+      color: #fda4af;
+    }
+
+    .utility-btn.danger:hover {
+      background: rgba(244, 63, 94, 0.19);
+      border-color: rgba(251, 113, 133, 0.42);
+    }
+
+    .utility-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ========================================================
+       SCREEN 3: PAYLOAD LAUNCH (CENTERED)
+       ======================================================== */
+    .sub-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .back-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--rim-light);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .back-circle:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .back-circle:active {
+      transform: scale(0.93);
+    }
+
+    .back-circle svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sub-title-group {
+      flex: 1;
+    }
+
+    .sub-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .sub-target-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.34);
+      white-space: nowrap;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .profile-card {
+      padding: 16px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--rim-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .profile-card:active {
+      transform: scale(0.975);
+    }
+
+    .profile-card.safe {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(96, 165, 250, 0.22), transparent 60%),
+        linear-gradient(155deg, rgba(24, 38, 68, 0.65) 0%, rgba(10, 15, 30, 0.72) 100%);
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+    .profile-card.safe:hover {
+      border-color: rgba(96, 165, 250, 0.6);
+      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.22), var(--rim-light);
+    }
+
+    .profile-card.brutal {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(251, 113, 133, 0.22), transparent 60%),
+        linear-gradient(155deg, rgba(48, 20, 36, 0.65) 0%, rgba(18, 10, 22, 0.74) 100%);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+    .profile-card.brutal:hover {
+      border-color: rgba(251, 113, 133, 0.6);
+      box-shadow: 0 12px 28px rgba(244, 63, 94, 0.22), var(--rim-light);
+    }
+
+    .profile-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .profile-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-card.safe .profile-icon {
+      background: rgba(96, 165, 250, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      color: var(--accent-blue);
+    }
+
+    .profile-card.brutal .profile-icon {
+      background: rgba(251, 113, 133, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      color: var(--accent-rose);
+    }
+
+    .profile-icon svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .profile-launch-arrow {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .profile-card:hover .profile-launch-arrow {
+      transform: translate(1px, -1px);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+    }
+
+    .profile-launch-arrow svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .profile-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .profile-meta {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Secondary Ghost Status Check Button */
+    .btn-ghost {
+      width: 100%;
+      height: 44px;
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Clean Diagnostics Sheet */
+    .diag-panel {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 10, 18, 0.8);
+      border: 1px solid var(--border-subtle);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .diag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .diag-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .diag-mini-btn {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .diag-body {
+      max-height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      scrollbar-width: none;
+    }
+    .diag-body::-webkit-scrollbar { display: none; }
+
+    .diag-row {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.4;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .diag-badge { font-weight: 700; margin-right: 5px; }
+    .diag-row.ok .diag-badge { color: var(--accent-emerald); }
+    .diag-row.err .diag-badge { color: var(--accent-rose); }
+    .diag-detail { color: var(--text-secondary); }
+    .diag-row.err .diag-detail { color: #fecdd3; }
+  </style>
+</head>
+<body>
+
+  <div class="studio-ambient"></div>
+
+  <div id="app-container">
+    <!-- Background Video & Balanced Vignette -->
+    <div class="video-backdrop-wrapper">
+      <video id="bgVideo" class="bg-video" autoplay loop playsinline muted preload="metadata">
+        <source src="videos/rain_samurai.mp4" type="video/mp4">
+      </video>
+      <audio id="bgAudio" loop preload="none" muted></audio>
+      <input type="file" id="customAudioInput" accept="audio/*" style="display: none;" onchange="handleCustomAudioSelected(event)">
+      <div class="video-scrim"></div>
+    </div>
+
+    <!-- Minimal Floating Top Bar -->
+    <div class="top-bar">
+      <div class="brand-pill">
+        <img src="app_icon.png" alt="" class="brand-avatar" onerror="this.style.display='none'">
+        <span class="brand-name">TOBI × RIN</span>
+      </div>
+
+      <div class="media-dock">
+        <button type="button" id="audioAutoplayBanner" class="audio-prompt-pill" onclick="forceUnlockAudio()">
+          Unmute
+        </button>
+        <button type="button" id="btnCycleVideo" class="theme-cycle-btn" onclick="toggleMediaPopover(event)" title="Theme & Soundtrack">
+          <span class="theme-dot"></span>
+          <span id="lblVideoTheme">Rain Blade</span>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <button type="button" id="btnVideoToggle" class="icon-btn active" onclick="toggleVideoVisuals()" title="Toggle Video">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2.5"></rect><polygon points="16 10 22 7 22 17 16 14"></polygon></svg>
+        </button>
+        <button type="button" id="rainSoundBtn" class="icon-btn" onclick="toggleVideoSound(event)" title="Toggle Audio">
+          <svg id="rainSoundSvg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scene & Soundtrack Picker Popover -->
+    <div id="mediaPopover" class="media-popover" onclick="event.stopPropagation()">
+      <div>
+        <div class="pop-section-label">Background Video</div>
+        <div id="popVideoGrid" class="pop-video-grid"></div>
+      </div>
+
+      <div class="pop-divider"></div>
+
+      <div>
+        <div class="pop-section-label">Soundtrack</div>
+        <div id="popTrackList" class="pop-track-list"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         SCREEN 1: LOGIN (CENTERED)
+         ======================================================== -->
+    <div id="screenLogin" class="screen-view active">
+      <div class="glass-sheet">
+        <div class="login-top-center">
+          <div class="login-emblem">
+            <img src="app_icon.png" alt="Tobi x Rin" onerror="this.parentElement.style.display='none'">
+          </div>
+          <div class="login-title">Access Portal</div>
+          <div class="login-sub">Enter your license key to continue</div>
+        </div>
+
+        <div class="input-wrap">
+          <svg class="key-ico" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+          <input type="text" id="keyInput" class="key-field" placeholder="VIP-XXXX-XXXX" autocomplete="off" spellcheck="false" oninput="syncClearKeyBtn()">
+          <button type="button" id="clearKeyBtn" class="clear-key-btn" onclick="clearKeyField()" title="Clear key">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="handleLoginClick()">
+          <span>Continue</span>
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+
+        <div id="loginStatusPill" class="live-status-pill"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         SCREEN 2: DASHBOARD (CENTERED)
+         ======================================================== -->
+    <div id="screenDashboard" class="screen-view">
+      <div class="glass-sheet">
+        <div class="dash-header">
+          <div class="dash-title">Control Center</div>
+          <div class="live-dot-badge">
+            <span class="live-dot"></span>
+            <span>Active</span>
+          </div>
+        </div>
+
+        <!-- 3-Col Diagnostics -->
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-label">Root</div>
+            <div class="stat-val" id="lblRootStatus">Checking...</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Seller</div>
+            <div class="stat-val" id="lblKeyCreator" style="color: var(--accent-blue);">--</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">System</div>
+            <div class="stat-val" id="lblDeviceOs">Android --</div>
+          </div>
+        </div>
+
+        <!-- Target Game -->
+        <div class="section-eyebrow">Target Game</div>
+        <div class="game-grid">
+          <div id="optGameMax" class="game-pill active" onclick="handleSelectGame('com.dts.freefiremax')">
+            <span class="game-pill-name">Free Fire MAX</span>
+            <span class="game-radio"></span>
+          </div>
+          <div id="optGameFfi" class="game-pill ffi" onclick="handleSelectGame('com.garena.game.ffi')">
+            <span class="game-pill-name">Free Fire India</span>
+            <span class="game-radio"></span>
+          </div>
+        </div>
+
+        <!-- Android Runtime -->
+        <div class="section-eyebrow">Android Version</div>
+        <div class="action-stack">
+          <div class="nav-tile" onclick="handleSelectVersionClick(1)">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+            </div>
+            <span class="tile-label">Android 12 – 16</span>
+            <span class="tile-tag">Modern</span>
+            <svg class="tile-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+
+          <div class="nav-tile" onclick="handleSelectVersionClick(2)">
+            <div class="tile-icon violet">
+              <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"></rect><path d="M9 10h6"></path><path d="M9 14h4"></path></svg>
+            </div>
+            <span class="tile-label">Android 8 – 11</span>
+            <span class="tile-tag">Legacy</span>
+            <svg class="tile-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="utility-grid">
+          <button type="button" class="utility-btn" onclick="handleRequestRootClick()">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span>Grant Root</span>
+          </button>
+          <button type="button" class="utility-btn danger" onclick="handleStopHackClick()">
+            <svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+            <span>Stop & Clean</span>
+          </button>
+        </div>
+
+        <div id="dashToastMsg" class="live-status-pill"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         SCREEN 3: PROFILE SELECTION (CENTERED)
+         ======================================================== -->
+    <div id="screenSubMenu" class="screen-view">
+      <div class="glass-sheet">
+        <div class="sub-header">
+          <button type="button" class="back-circle" onclick="handleBackToDashClick()" title="Back">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="sub-title-group">
+            <div class="sub-title">Launch Profile</div>
+          </div>
+          <div id="subSelectedGamePill" class="sub-target-pill">FF MAX</div>
+        </div>
+
+        <div class="section-eyebrow">Overlay Surface</div>
+        <div class="game-grid" style="margin-bottom: 14px;">
+          <div id="optSurfNormal" class="game-pill active" onclick="handleSelectSurface(1)">
+            <div>
+              <div class="game-pill-name">Normal Mode</div>
+              <div class="stat-label" style="margin:2px 0 0;font-size:9px;text-transform:none;letter-spacing:0;">Standard Mode · All Android</div>
+            </div>
+            <span class="game-radio"></span>
+          </div>
+          <div id="optSurfStreamer" class="game-pill ffi" onclick="handleSelectSurface(0)">
+            <div>
+              <div class="game-pill-name">Streamer Mode</div>
+              <div class="stat-label" style="margin:2px 0 0;font-size:9px;text-transform:none;letter-spacing:0;">Hide in stream · Native</div>
+            </div>
+            <span class="game-radio"></span>
+          </div>
+        </div>
+
+        <!-- Legacy feature panels: interface placeholders only; no game injection or anti-cheat bypass -->
+        <div class="section-eyebrow">Legacy Tools</div>
+        <div class="profile-grid" style="margin-bottom:14px;">
+          <div class="profile-card safe" role="button" tabindex="0" onclick="showLegacyToolInfo('injector')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showLegacyToolInfo('injector')}">
+            <div class="profile-top-row">
+              <div class="profile-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"></path><rect x="5" y="5" width="14" height="14" rx="3"></rect></svg>
+              </div>
+              <span class="profile-launch-arrow">UI</span>
+            </div>
+            <div><div class="profile-name">Injector</div><div class="profile-meta">Module loader · Not connected</div></div>
+          </div>
+          <div class="profile-card brutal" role="button" tabindex="0" onclick="showLegacyToolInfo('bypass')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showLegacyToolInfo('bypass')}">
+            <div class="profile-top-row">
+              <div class="profile-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 9 6 6m0-6-6 6"></path></svg>
+              </div>
+              <span class="profile-launch-arrow">UI</span>
+            </div>
+            <div><div class="profile-name">Bypass</div><div class="profile-meta">Status panel · Unavailable</div></div>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <div class="profile-card safe" onclick="handleDeployClick('safe')">
+            <div class="profile-top-row">
+              <div class="profile-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+              </div>
+              <span class="profile-launch-arrow">
+                <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+              </span>
+            </div>
+            <div>
+              <div class="profile-name">Safe</div>
+              <div class="profile-meta">Balanced protection</div>
+            </div>
+          </div>
+
+          <div class="profile-card brutal" onclick="handleDeployClick('brutal')">
+            <div class="profile-top-row">
+              <div class="profile-icon">
+                <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </div>
+              <span class="profile-launch-arrow">
+                <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+              </span>
+            </div>
+            <div>
+              <div class="profile-name">Brutal</div>
+              <div class="profile-meta">Full performance</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="subToastMsg" class="live-status-pill"></div>
+
+        <div id="launchDiagPanel" class="diag-panel">
+          <div class="diag-header">
+            <span class="diag-title">Launch Log</span>
+            <button type="button" class="diag-mini-btn" onclick="handleRefreshStatusClick()">Refresh</button>
+          </div>
+          <div id="launchDiagBody" class="diag-body"></div>
+        </div>
+
+        <button type="button" id="checkStatusBtn" class="btn-ghost" onclick="handleRefreshStatusClick()">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          <span>Check Menu Status</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================
+       CURATED THEME VIDEO & SOUNDTRACK CATALOG
+       ======================================================== */
+    const VIDEO_THEMES = [
+      { id: 'rain',      label: 'Rain Blade',  src: 'videos/rain_samurai.mp4',    pos: '67% center', dot: '#94a3b8' },
+      { id: 'moonlight', label: 'Moonlight',   src: 'videos/moonlight_girl.mp4',  pos: '36% center', dot: '#60a5fa' },
+      { id: 'nightfall', label: 'Nightfall',   src: 'videos/moon_silhouette.mp4', pos: '50% center', dot: '#93c5fd' },
+      { id: 'violet',    label: 'Violet Eye',  src: 'videos/violet_gaze.mp4',     pos: '55% center', dot: '#c084fc' }
+    ];
+    let currentVideoIdx = 0;
+
+    const AUDIO_TRACKS = [
+      { id: 'dark_sunrise', label: 'Dark Sunrise', src: 'audio/dark_sunrise.mp3', isDefault: true },
+      { id: 'rule_slowed',  label: 'Rule (Slowed)', src: 'audio/rule_slowed.mp3', isDefault: false }
+    ];
+    let currentTrackId = 'dark_sunrise';
+    let customAudioTrack = null;
+
+    const bgVideo = document.getElementById('bgVideo');
+    const bgAudio = document.getElementById('bgAudio');
+    let isVideoVisible = true;
+    let isAudioExplicitlyMuted = true;
+    let audioContextUnlocked = false;
+    let isAppPaused = false;
+
+    function renderMediaPopover() {
+      const videoGrid = document.getElementById('popVideoGrid');
+      if (videoGrid) {
+        videoGrid.innerHTML = '';
+        VIDEO_THEMES.forEach((t, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pop-chip' + (idx === currentVideoIdx ? ' active' : '');
+          btn.onclick = () => applyVideoTheme(idx, true);
+          const dot = document.createElement('span');
+          dot.className = 'pop-chip-dot';
+          dot.style.background = t.dot;
+          dot.style.boxShadow = '0 0 6px ' + t.dot;
+          const lbl = document.createElement('span');
+          lbl.textContent = t.label;
+          btn.appendChild(dot);
+          btn.appendChild(lbl);
+          videoGrid.appendChild(btn);
+        });
+      }
+
+      const trackList = document.getElementById('popTrackList');
+      if (trackList) {
+        trackList.innerHTML = '';
+        const allTracks = customAudioTrack ? [...AUDIO_TRACKS, customAudioTrack] : AUDIO_TRACKS;
+        allTracks.forEach(tr => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pop-track-btn' + (tr.id === currentTrackId ? ' active' : '');
+          btn.onclick = () => selectAudioTrack(tr.id, true);
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'pop-track-name';
+          nameSpan.textContent = tr.label;
+          btn.appendChild(nameSpan);
+
+          if (tr.isDefault) {
+            const badge = document.createElement('span');
+            badge.className = 'pop-badge';
+            badge.textContent = 'Default';
+            btn.appendChild(badge);
+          } else if (tr.id === currentTrackId) {
+            const badge = document.createElement('span');
+            badge.className = 'pop-badge';
+            badge.style.background = 'rgba(168, 85, 247, 0.2)';
+            badge.style.color = '#c084fc';
+            badge.textContent = 'Playing';
+            btn.appendChild(badge);
+          }
+          trackList.appendChild(btn);
+        });
+
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'pop-upload-btn';
+        pickBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg><span>Choose Other Song</span>';
+        pickBtn.onclick = () => {
+          const inp = document.getElementById('customAudioInput');
+          if (inp) inp.click();
+        };
+        trackList.appendChild(pickBtn);
+      }
+    }
+
+    function toggleMediaPopover(e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      const pop = document.getElementById('mediaPopover');
+      const btn = document.getElementById('btnCycleVideo');
+      if (!pop) return;
+      const willOpen = !pop.classList.contains('open');
+      if (willOpen) renderMediaPopover();
+      pop.classList.toggle('open', willOpen);
+      if (btn) btn.classList.toggle('open', willOpen);
+    }
+
+    function closeMediaPopover() {
+      const pop = document.getElementById('mediaPopover');
+      const btn = document.getElementById('btnCycleVideo');
+      if (pop) pop.classList.remove('open');
+      if (btn) btn.classList.remove('open');
+    }
+
+    document.addEventListener('click', function(e) {
+      const pop = document.getElementById('mediaPopover');
+      const btn = document.getElementById('btnCycleVideo');
+      if (pop && pop.classList.contains('open')) {
+        if (!pop.contains(e.target) && (!btn || !btn.contains(e.target))) {
+          closeMediaPopover();
+        }
+      }
+    });
+
+    function getActiveTrack() {
+      if (customAudioTrack && currentTrackId === customAudioTrack.id) return customAudioTrack;
+      return AUDIO_TRACKS.find(t => t.id === currentTrackId) || AUDIO_TRACKS[0];
+    }
+
+    function selectAudioTrack(trackId, autoPlay) {
+      const allTracks = customAudioTrack ? [...AUDIO_TRACKS, customAudioTrack] : AUDIO_TRACKS;
+      const track = allTracks.find(t => t.id === trackId) || AUDIO_TRACKS[0];
+      currentTrackId = track.id;
+
+      if (bgAudio) {
+        const curSrc = bgAudio.getAttribute('src') || '';
+        if (curSrc !== track.src) {
+          bgAudio.setAttribute('src', track.src);
+          if (autoPlay || !isAudioExplicitlyMuted) {
+            bgAudio.load();
+          }
+        }
+      }
+
+      if (!track.isCustom) {
+        try { localStorage.setItem('TXR_AUDIO_TRACK', track.id); } catch (e) {}
+      }
+
+      if (autoPlay && bgAudio) {
+        initAudioContext();
+        isAudioExplicitlyMuted = false;
+        bgAudio.muted = false;
+        bgAudio.volume = 1.0;
+        bgAudio.play().catch(() => {});
+        updateAudioUI(true);
+        showAudioPrompt(false);
+        audioContextUnlocked = true;
+        try {
+          localStorage.setItem('TXR_AUDIO_MUTED_V2', 'false');
+          if (window.Android && window.Android.setAudioMuted) window.Android.setAudioMuted(false);
+        } catch (ignored) {}
+      }
+
+      renderMediaPopover();
+    }
+
+    function handleCustomAudioSelected(e) {
+      const file = e && e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      if (customAudioTrack && customAudioTrack.src) {
+        try { URL.revokeObjectURL(customAudioTrack.src); } catch (ignored) {}
+      }
+      const cleanName = file.name.replace(/\.[^.]+$/, '');
+      customAudioTrack = {
+        id: 'custom_local',
+        label: cleanName || 'Custom Track',
+        src: URL.createObjectURL(file),
+        isDefault: false,
+        isCustom: true
+      };
+      selectAudioTrack('custom_local', true);
+    }
+
+    function syncClearKeyBtn() {
+      const inp = document.getElementById('keyInput');
+      const btn = document.getElementById('clearKeyBtn');
+      if (btn) btn.style.display = (inp && inp.value.length > 0) ? 'inline-flex' : 'none';
+    }
+
+    function clearKeyField() {
+      const inp = document.getElementById('keyInput');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      syncClearKeyBtn();
+    }
+
+    function applyVideoTheme(idx, persist) {
+      currentVideoIdx = ((idx % VIDEO_THEMES.length) + VIDEO_THEMES.length) % VIDEO_THEMES.length;
+      const theme = VIDEO_THEMES[currentVideoIdx];
+      const lbl = document.getElementById('lblVideoTheme');
+      const dot = document.querySelector('#btnCycleVideo .theme-dot');
+
+      if (lbl) lbl.textContent = theme.label;
+      if (dot) {
+        dot.style.background = theme.dot;
+        dot.style.boxShadow = '0 0 8px ' + theme.dot;
+      }
+
+      if (bgVideo) {
+        bgVideo.style.objectPosition = theme.pos;
+        const source = bgVideo.querySelector('source');
+        const currentSrc = source ? source.getAttribute('src') : '';
+        if (currentSrc !== theme.src) {
+          if (isVideoVisible) bgVideo.style.opacity = '0.25';
+          if (source) source.setAttribute('src', theme.src);
+          bgVideo.src = theme.src;
+          bgVideo.onloadeddata = () => {
+            if (isVideoVisible) bgVideo.style.opacity = '0.94';
+          };
+          bgVideo.load();
+          if (isVideoVisible && !isAppPaused) {
+            bgVideo.play().catch(() => {});
+          }
+        }
+      }
+
+      if (persist) {
+        try { localStorage.setItem('TXR_VIDEO_THEME_V2', theme.id); } catch (e) {}
+      }
+      renderMediaPopover();
+    }
+
+    function cycleVideoTheme() {
+      applyVideoTheme(currentVideoIdx + 1, true);
+    }
+
+    /* ========================================================
+       PERSISTENT AUDIO & VIDEO MEDIA MANAGER
+       ======================================================== */
+    function loadMediaPreferences() {
+      try {
+        const savedTheme = localStorage.getItem('TXR_VIDEO_THEME_V2');
+        if (savedTheme) {
+          const foundIdx = VIDEO_THEMES.findIndex(t => t.id === savedTheme);
+          if (foundIdx >= 0) applyVideoTheme(foundIdx, false);
+          else applyVideoTheme(0, false);
+        } else {
+          applyVideoTheme(0, false);
+        }
+      } catch (e) {
+        applyVideoTheme(0, false);
+      }
+
+      try {
+        const savedTrack = localStorage.getItem('TXR_AUDIO_TRACK');
+        if (savedTrack && AUDIO_TRACKS.some(t => t.id === savedTrack)) {
+          selectAudioTrack(savedTrack, false);
+        } else {
+          selectAudioTrack('dark_sunrise', false);
+        }
+      } catch (e) {
+        selectAudioTrack('dark_sunrise', false);
+      }
+
+      let prefAudioMuted = true;
+      try {
+        if (window.Android && window.Android.isAudioMuted) {
+          prefAudioMuted = window.Android.isAudioMuted();
+        } else {
+          const stored = localStorage.getItem('TXR_AUDIO_MUTED_V2');
+          if (stored !== null) prefAudioMuted = (stored === 'true');
+        }
+      } catch (e) {
+        try {
+          const stored = localStorage.getItem('TXR_AUDIO_MUTED_V2');
+          if (stored !== null) prefAudioMuted = (stored === 'true');
+        } catch (e2) {}
+      }
+
+      isAudioExplicitlyMuted = prefAudioMuted;
+      updateAudioUI(!isAudioExplicitlyMuted);
+      if (isAudioExplicitlyMuted) {
+        showAudioPrompt(false);
+        if (bgAudio) {
+          bgAudio.muted = true;
+          bgAudio.pause();
+        }
+      }
+
+      let prefVideoEnabled = true;
+      try {
+        if (window.Android && window.Android.isVideoEnabled) {
+          prefVideoEnabled = window.Android.isVideoEnabled();
+        } else {
+          const stored = localStorage.getItem('TXR_VIDEO_ENABLED');
+          if (stored !== null) prefVideoEnabled = (stored === 'true');
+        }
+      } catch (e) {
+        try {
+          const stored = localStorage.getItem('TXR_VIDEO_ENABLED');
+          if (stored !== null) prefVideoEnabled = (stored === 'true');
+        } catch (e2) {}
+      }
+
+      isVideoVisible = prefVideoEnabled;
+      const btnVideo = document.getElementById('btnVideoToggle');
+      if (bgVideo) {
+        if (isVideoVisible) {
+          bgVideo.style.opacity = '0.94';
+          if (btnVideo) btnVideo.classList.add('active');
+        } else {
+          bgVideo.style.opacity = '0';
+          if (btnVideo) btnVideo.classList.remove('active');
+          bgVideo.pause();
+        }
+      }
+    }
+
+    function updateAudioUI(isOn) {
+      const btn = document.getElementById('rainSoundBtn');
+      const svg = document.getElementById('rainSoundSvg');
+      if (!btn || !svg) return;
+      if (isOn) {
+        btn.classList.add('active');
+        svg.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+      } else {
+        btn.classList.remove('active');
+        svg.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>';
+      }
+    }
+
+    function showAudioPrompt(show) {
+      const banner = document.getElementById('audioAutoplayBanner');
+      if (banner) banner.style.display = show ? 'inline-flex' : 'none';
+    }
+
+    function initAudioContext() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') ctx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function tryPlayAudioDefault() {
+      if (bgVideo) {
+        bgVideo.muted = true;
+        if (isVideoVisible) bgVideo.play().catch(() => {});
+        else bgVideo.pause();
+      }
+      if (!bgAudio || isAudioExplicitlyMuted) {
+        updateAudioUI(false);
+        showAudioPrompt(false);
+        return;
+      }
+
+      bgAudio.muted = false;
+      bgAudio.volume = 1.0;
+      const p = bgAudio.play();
+      if (p !== undefined) {
+        p.then(() => {
+          updateAudioUI(true);
+          showAudioPrompt(false);
+          audioContextUnlocked = true;
+        }).catch(() => {
+          bgAudio.muted = true;
+          bgAudio.play().catch(() => {});
+          updateAudioUI(false);
+          showAudioPrompt(true);
+        });
+      }
+    }
+
+    function forceUnlockAudio() {
+      if (isAudioExplicitlyMuted || !bgAudio) return;
+      initAudioContext();
+      bgAudio.muted = false;
+      bgAudio.volume = 1.0;
+      bgAudio.play().then(() => {
+        updateAudioUI(true);
+        showAudioPrompt(false);
+        audioContextUnlocked = true;
+      }).catch(() => {});
+    }
+
+    function toggleVideoSound(e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      if (!bgAudio) return;
+      initAudioContext();
+
+      if (bgAudio.muted || bgAudio.paused || isAudioExplicitlyMuted) {
+        isAudioExplicitlyMuted = false;
+        bgAudio.muted = false;
+        bgAudio.volume = 1.0;
+        bgAudio.play().catch(() => {});
+        updateAudioUI(true);
+        showAudioPrompt(false);
+        audioContextUnlocked = true;
+        try {
+          localStorage.setItem('TXR_AUDIO_MUTED_V2', 'false');
+          if (window.Android && window.Android.setAudioMuted) window.Android.setAudioMuted(false);
+        } catch (ignored) {}
+      } else {
+        isAudioExplicitlyMuted = true;
+        bgAudio.muted = true;
+        bgAudio.pause();
+        updateAudioUI(false);
+        showAudioPrompt(false);
+        try {
+          localStorage.setItem('TXR_AUDIO_MUTED_V2', 'true');
+          if (window.Android && window.Android.setAudioMuted) window.Android.setAudioMuted(true);
+        } catch (ignored) {}
+      }
+    }
+
+    const gestureEvents = ['click', 'touchstart', 'touchend', 'mousedown', 'pointerdown', 'keydown'];
+    gestureEvents.forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (!audioContextUnlocked && !isAudioExplicitlyMuted) forceUnlockAudio();
+      }, { capture: true, passive: true });
+    });
+
+    function pauseAllAudio() {
+      isAppPaused = true;
+      if (bgAudio) bgAudio.pause();
+      if (bgVideo) bgVideo.pause();
+    }
+
+    function resumeAllAudio() {
+      isAppPaused = false;
+      if (!isAudioExplicitlyMuted && bgAudio) bgAudio.play().catch(() => {});
+      if (bgVideo && isVideoVisible) bgVideo.play().catch(() => {});
+    }
+
+    function stopAllAudio() {
+      isAppPaused = true;
+      if (bgAudio) {
+        bgAudio.pause();
+        bgAudio.currentTime = 0;
+      }
+      if (bgVideo) bgVideo.pause();
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) pauseAllAudio();
+      else resumeAllAudio();
+    });
+    window.addEventListener('blur', pauseAllAudio);
+    window.addEventListener('focus', resumeAllAudio);
+    window.addEventListener('pagehide', stopAllAudio);
+
+    function toggleVideoVisuals() {
+      const btn = document.getElementById('btnVideoToggle');
+      if (!bgVideo) return;
+      isVideoVisible = !isVideoVisible;
+      if (isVideoVisible) {
+        bgVideo.style.opacity = '0.94';
+        if (btn) btn.classList.add('active');
+        if (!isAppPaused) bgVideo.play().catch(() => {});
+        try {
+          localStorage.setItem('TXR_VIDEO_ENABLED', 'true');
+          if (window.Android && window.Android.setVideoEnabled) window.Android.setVideoEnabled(true);
+        } catch (ignored) {}
+      } else {
+        bgVideo.style.opacity = '0';
+        if (btn) btn.classList.remove('active');
+        bgVideo.pause();
+        try {
+          localStorage.setItem('TXR_VIDEO_ENABLED', 'false');
+          if (window.Android && window.Android.setVideoEnabled) window.Android.setVideoEnabled(false);
+        } catch (ignored) {}
+      }
+    }
+
+    loadMediaPreferences();
+    document.addEventListener('DOMContentLoaded', () => {
+      loadMediaPreferences();
+      tryPlayAudioDefault();
+    });
+    window.addEventListener('load', () => {
+      loadMediaPreferences();
+      tryPlayAudioDefault();
+    });
+
+    /* ========================================================
+       STATE & NAVIGATION BRIDGE (ANDROID WEBVIEW COMPATIBLE)
+       ======================================================== */
+    let isKeyVerified = false;
+    let hasRootAccess = false;
+    var selectedGamePackage = 'com.dts.freefiremax';
+    var selectedSurfaceMode = 1;
+
+    function setPillMessage(el, msg, isError) {
+      if (!el) return;
+      const text = (msg == null) ? '' : String(msg).trim();
+      if (!text) {
+        el.innerHTML = '';
+        el.className = 'live-status-pill';
+        return;
+      }
+
+      el.className = isError ? 'live-status-pill error' : 'live-status-pill success';
+      const pctMatch = !isError && text.match(/(\d{1,3})%/);
+
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = text;
+      el.appendChild(span);
+
+      if (pctMatch) {
+        el.className = 'live-status-pill';
+        const pct = Math.max(0, Math.min(100, parseInt(pctMatch[1], 10)));
+        const track = document.createElement('div');
+        track.className = 'dl-progress-track';
+        const fill = document.createElement('div');
+        fill.className = 'dl-progress-fill';
+        fill.style.width = pct + '%';
+        track.appendChild(fill);
+        el.appendChild(track);
+      }
+    }
+
+    function showScreen(screenId) {
+      closeMediaPopover();
+      if (screenId !== 'screenLogin' && !isKeyVerified) {
+        if (window.Android && window.Android.isKeyVerified && window.Android.isKeyVerified()) {
+          isKeyVerified = true;
+        } else {
+          showToastMessage('Please verify your license key first', true);
+          return;
+        }
+      }
+
+      document.querySelectorAll('.screen-view').forEach(s => {
+        s.classList.remove('active');
+        s.scrollTop = 0;
+      });
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      let scrName = 'login';
+      if (screenId === 'screenDashboard') scrName = 'dashboard';
+      if (screenId === 'screenSubMenu') scrName = 'submenu';
+      if (window.Android && window.Android.setCurrentScreen) {
+        window.Android.setCurrentScreen(scrName);
+      }
+    }
+
+    function handleLoginClick() {
+      const keyInput = document.getElementById('keyInput');
+      const key = keyInput ? keyInput.value.trim() : '';
+      const statusPill = document.getElementById('loginStatusPill');
+
+      if (!key) {
+        if (window.Android && window.Android.verifyKey) {
+          setPillMessage(statusPill, 'Please enter your license key', true);
+          return;
+        }
+        if (keyInput) {
+          keyInput.value = 'TXR-PREVIEW-VIP';
+          syncClearKeyBtn();
+        }
+      }
+
+      const finalKey = keyInput ? keyInput.value.trim() : key;
+      if (statusPill) {
+        statusPill.className = 'live-status-pill';
+        statusPill.textContent = 'Verifying license...';
+      }
+
+      if (window.Android && window.Android.verifyKey) {
+        window.Android.verifyKey(finalKey);
+      } else {
+        setTimeout(() => {
+          updateKeyStatus('Verified', true);
+          setKeyCreator('TOBI × RIN');
+          updateDeviceOS('Android 14');
+          updateRootStatus('Granted', true);
+          showDashboard();
+        }, 420);
+      }
+    }
+
+    function handleRequestRootClick() {
+      const toast = document.getElementById('dashToastMsg');
+      if (toast) {
+        toast.className = 'live-status-pill';
+        toast.textContent = 'Requesting Superuser...';
+      }
+      if (window.Android && window.Android.requestRoot) {
+        window.Android.requestRoot();
+      } else {
+        setTimeout(() => {
+          updateRootStatus('Granted', true);
+          showToastMessage('Superuser permission granted', false);
+        }, 400);
+      }
+    }
+
+    function handleSelectGame(pkg) {
+      if (!pkg) pkg = 'com.dts.freefiremax';
+      selectedGamePackage = pkg;
+      try { localStorage.setItem('SELECTED_GAME_PKG', pkg); } catch (e) {}
+
+      const optMax = document.getElementById('optGameMax');
+      const optFfi = document.getElementById('optGameFfi');
+      const subBadge = document.getElementById('subSelectedGamePill');
+
+      if (pkg === 'com.garena.game.ffi') {
+        if (optMax) optMax.classList.remove('active');
+        if (optFfi) optFfi.classList.add('active');
+        if (subBadge) {
+          subBadge.textContent = 'FF India';
+          subBadge.style.color = '#c084fc';
+          subBadge.style.borderColor = 'rgba(192, 132, 252, 0.35)';
+          subBadge.style.background = 'rgba(168, 85, 247, 0.14)';
+        }
+      } else {
+        if (optFfi) optFfi.classList.remove('active');
+        if (optMax) optMax.classList.add('active');
+        if (subBadge) {
+          subBadge.textContent = 'FF MAX';
+          subBadge.style.color = '#60a5fa';
+          subBadge.style.borderColor = 'rgba(96, 165, 250, 0.35)';
+          subBadge.style.background = 'rgba(59, 130, 246, 0.14)';
+        }
+      }
+
+      if (window.Android && window.Android.selectGame) {
+        window.Android.selectGame(pkg);
+      }
+    }
+
+    function setSelectedGame(pkg) {
+      handleSelectGame(pkg || 'com.dts.freefiremax');
+    }
+
+    function handleSelectSurface(mode) {
+      var m = (Number(mode) === 0) ? 0 : 1;
+      selectedSurfaceMode = m;
+      try { localStorage.setItem('SELECTED_SURFACE_MODE', String(m)); } catch (e) {}
+
+      const optNormal = document.getElementById('optSurfNormal');
+      const optStreamer = document.getElementById('optSurfStreamer');
+      if (m === 0) {
+        if (optNormal) optNormal.classList.remove('active');
+        if (optStreamer) optStreamer.classList.add('active');
+      } else {
+        if (optStreamer) optStreamer.classList.remove('active');
+        if (optNormal) optNormal.classList.add('active');
+      }
+
+      if (window.Android && window.Android.selectSurfaceMode) {
+        window.Android.selectSurfaceMode(m);
+      }
+    }
+
+    function setSelectedSurfaceMode(mode) {
+      handleSelectSurface((Number(mode) === 0) ? 0 : 1);
+    }
+
+    function handleSelectVersionClick(verCode) {
+      if (!isKeyVerified) {
+        showToastMessage('License verification required', true);
+        return;
+      }
+      if (!hasRootAccess) {
+        showToastMessage('Superuser root required', true);
+        return;
+      }
+      if (window.Android && window.Android.selectAndroidVersion) {
+        window.Android.selectAndroidVersion(verCode);
+      } else {
+        showSubMenu();
+      }
+    }
+
+    function showLegacyToolInfo(tool) {
+      if (tool === 'injector') {
+        showToastMessage('Injector UI restored. No game modules are loaded in this build.', true);
+      } else {
+        showToastMessage('Bypass status only. Anti-cheat or game security bypass is not included.', true);
+      }
+    }
+
+    function handleDeployClick(mode) {
+      const subToast = document.getElementById('subToastMsg');
+      if (subToast) {
+        subToast.className = 'live-status-pill';
+        subToast.textContent = 'Launching ' + (mode === 'brutal' ? 'Brutal' : 'Safe') + ' profile...';
+      }
+      if (window.Android && window.Android.deployPayload) {
+        window.Android.deployPayload(mode);
+      } else {
+        resetLaunchDiag();
+        let pct = 0;
+        const timer = setInterval(() => {
+          pct += 25;
+          showToastMessage('Downloading engine... ' + pct + '%', false);
+          if (pct >= 100) {
+            clearInterval(timer);
+            showToastMessage('Menu active (' + (mode === 'brutal' ? 'Brutal' : 'Safe') + ')', false);
+            appendLaunchDiag('PREPARE', true, 'Mode=' + (mode === 'brutal' ? 'BRUTAL' : 'SAFE'));
+            appendLaunchDiag('DOWNLOAD', true, '100% ready');
+            appendLaunchDiag('MENU READY', true, 'Menu active');
+          }
+        }, 180);
+      }
+    }
+
+    function handleStopHackClick() {
+      if (!hasRootAccess) {
+        showToastMessage('Root required to stop payloads', true);
+        return;
+      }
+      const toast = document.getElementById('dashToastMsg');
+      if (toast) {
+        toast.className = 'live-status-pill error';
+        toast.textContent = 'Stopping active processes...';
+      }
+      if (window.Android && window.Android.stopHack) {
+        window.Android.stopHack();
+      } else {
+        setTimeout(() => showToastMessage('Cleaned active session', false), 350);
+      }
+    }
+
+    function handleBackToDashClick() {
+      if (window.Android && window.Android.backToDash) {
+        window.Android.backToDash();
+      } else {
+        showDashboard();
+      }
+    }
+
+    function handleRefreshStatusClick() {
+      const subToast = document.getElementById('subToastMsg');
+      if (subToast) {
+        subToast.className = 'live-status-pill';
+        subToast.textContent = 'Checking live status...';
+      }
+      if (window.Android && window.Android.checkLaunchStatus) {
+        window.Android.checkLaunchStatus();
+      } else {
+        appendLaunchDiag('STATUS CHECK', true, 'Preview environment ready');
+        showToastMessage('Preview ready', false);
+      }
+    }
+
+    /* ========================================================
+       JAVA BRIDGE CALLBACKS
+       ======================================================== */
+    function updateKeyStatus(msg, isSuccess) {
+      isKeyVerified = !!isSuccess;
+      setPillMessage(document.getElementById('loginStatusPill'), msg, !isSuccess);
+    }
+
+    function updateRootStatus(text, isGranted) {
+      hasRootAccess = !!isGranted;
+      const lbl = document.getElementById('lblRootStatus');
+      if (!lbl) return;
+      lbl.textContent = text;
+      lbl.style.color = isGranted ? '#34d399' : '#fb7185';
+    }
+
+    function updateDeviceOS(osStr) {
+      const lbl = document.getElementById('lblDeviceOs');
+      if (lbl) lbl.textContent = osStr;
+    }
+
+    function setKeyCreator(name) {
+      const lbl = document.getElementById('lblKeyCreator');
+      if (lbl) lbl.textContent = name ? name.toUpperCase() : 'ADMIN';
+      try { if (name) localStorage.setItem('TXR_KEY_CREATOR', name); } catch (ignored) {}
+    }
+
+    function updateKeyCreatorFromStorage() {
+      try {
+        let creator = '';
+        if (window.Android && window.Android.getKeyCreator) {
+          creator = window.Android.getKeyCreator();
+        }
+        if (!creator) creator = localStorage.getItem('TXR_KEY_CREATOR') || '';
+        if (creator) setKeyCreator(creator);
+      } catch (ignored) {}
+    }
+
+    function showLogin() {
+      document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById('screenLogin');
+      if (el) el.classList.add('active');
+      if (window.Android && window.Android.setCurrentScreen) {
+        window.Android.setCurrentScreen('login');
+      }
+    }
+
+    function showDashboard() {
+      isKeyVerified = true;
+      updateKeyCreatorFromStorage();
+      showScreen('screenDashboard');
+    }
+
+    function showSubMenu() {
+      isKeyVerified = true;
+      showScreen('screenSubMenu');
+    }
+
+    function showToastMessage(msg, isError) {
+      const activeScreen = document.querySelector('.screen-view.active');
+      let toast = document.getElementById('dashToastMsg');
+      if (activeScreen && activeScreen.id === 'screenLogin') {
+        toast = document.getElementById('loginStatusPill');
+      } else if (activeScreen && activeScreen.id === 'screenSubMenu') {
+        toast = document.getElementById('subToastMsg');
+      }
+      setPillMessage(toast, msg, !!isError);
+    }
+
+    function resetLaunchDiag() {
+      const panel = document.getElementById('launchDiagPanel');
+      const body = document.getElementById('launchDiagBody');
+      const btn = document.getElementById('checkStatusBtn');
+      if (body) body.innerHTML = '';
+      if (panel) panel.style.display = 'none';
+      if (btn) btn.style.display = 'flex';
+    }
+
+    function appendLaunchDiag(step, isOk, detail) {
+      const panel = document.getElementById('launchDiagPanel');
+      const body = document.getElementById('launchDiagBody');
+      const btn = document.getElementById('checkStatusBtn');
+      if (!panel || !body) return;
+      panel.style.display = 'flex';
+      if (btn) btn.style.display = 'none';
+      const row = document.createElement('div');
+      row.className = isOk ? 'diag-row ok' : 'diag-row err';
+      const badge = document.createElement('span');
+      badge.className = 'diag-badge';
+      badge.textContent = (isOk ? '[OK] ' : '[FAIL] ') + String(step || 'STEP') + ':';
+      const msg = document.createElement('span');
+      msg.className = 'diag-detail';
+      msg.textContent = String(detail || '');
+      row.appendChild(badge);
+      row.appendChild(msg);
+      body.appendChild(row);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function populateSavedKey(key) {
+      if (key && key.trim()) {
+        const keyInput = document.getElementById('keyInput');
+        if (keyInput) {
+          keyInput.value = key.trim();
+          syncClearKeyBtn();
+        }
+        try { localStorage.setItem('LAST_USED_KEY', key.trim()); } catch (ignored) {}
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      try {
+        const savedKey = localStorage.getItem('LAST_USED_KEY');
+        if (savedKey && savedKey.trim()) {
+          populateSavedKey(savedKey.trim());
+        } else if (window.Android && window.Android.getSavedKey) {
+          const nativeKey = window.Android.getSavedKey();
+          if (nativeKey && nativeKey.trim()) populateSavedKey(nativeKey.trim());
+        }
+        syncClearKeyBtn();
+        updateKeyCreatorFromStorage();
+
+        const savedGame = localStorage.getItem('SELECTED_GAME_PKG');
+        if (savedGame) {
+          handleSelectGame(savedGame);
+        } else if (window.Android && window.Android.getSelectedGame) {
+          handleSelectGame(window.Android.getSelectedGame());
+        }
+
+        const savedSurf = localStorage.getItem('SELECTED_SURFACE_MODE');
+        if (savedSurf !== null) {
+          handleSelectSurface(parseInt(savedSurf, 10));
+        } else if (window.Android && window.Android.getSelectedSurfaceMode) {
+          handleSelectSurface(window.Android.getSelectedSurfaceMode());
+        } else {
+          handleSelectSurface(1);
+        }
+
+        if (window.Android && window.Android.isKeyVerified && window.Android.isKeyVerified()) {
+          showDashboard();
+        }
+      } catch (ignored) {}
+    });
+  </script>
+</body>
+</html>
