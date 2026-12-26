@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <queries>
+        <package android:name="com.dts.freefiremax" />
+        <package android:name="com.garena.game.ffi" />
+        <package android:name="com.dts.freefireth" />
+    </queries>
+    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="TOBI X RIN" android:usesCleartextTraffic="false">
+        <service android:name=".FloatingOverlayService" android:exported="false" />
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
