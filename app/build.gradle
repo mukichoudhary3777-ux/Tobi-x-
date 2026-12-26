@@ -6,11 +6,21 @@ plugins {
 android {
     namespace 'com.tobixin.rebuild'
     compileSdk 35
+
     defaultConfig {
         applicationId 'com.tobixin.rebuild'
         minSdk 23
         targetSdk 35
         versionCode 3
         versionName '2.1-supabase-native-basics'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
     }
 }
